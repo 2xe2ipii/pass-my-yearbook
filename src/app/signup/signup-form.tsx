@@ -23,33 +23,38 @@ export function SignupForm({
   const [status, setStatus] = useState<Status>("idle");
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const supabase = useRef(createClient()).current;
+  const [supabase] = useState(() => createClient());
 
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL ?? "https://passmyyearbook.vercel.app";
 
   // Debounced availability check (format -> reserved/uniqueness via RPC).
   useEffect(() => {
+    let active = true;
     if (slug.length === 0) {
-      setStatus("idle");
-      return;
+      setTimeout(() => { if (active) setStatus("idle"); }, 0);
+      return () => { active = false; };
     }
     if (!SLUG_RE.test(slug)) {
-      setStatus("invalid");
-      return;
+      setTimeout(() => { if (active) setStatus("invalid"); }, 0);
+      return () => { active = false; };
     }
-    setStatus("checking");
+    setTimeout(() => { if (active) setStatus("checking"); }, 0);
     const t = setTimeout(async () => {
       const { data, error } = await supabase.rpc("is_slug_available", {
         p_slug: slug,
       });
+      if (!active) return;
       if (error) {
         setStatus("invalid");
         return;
       }
       setStatus(data ? "available" : "taken");
     }, 300);
-    return () => clearTimeout(t);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
   }, [slug, supabase]);
 
   function onSlugChange(value: string) {
