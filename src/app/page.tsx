@@ -1,4 +1,5 @@
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { signInWithGoogle } from "@/lib/auth";
 
 export default function Home() {
   return (
@@ -15,10 +16,17 @@ export default function Home() {
           sealed until graduation day, then opens for everyone at once.
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
-          <Button size="lg">Make my yearbook</Button>
-          <Button size="lg" variant="secondary">
+          <form action={signInWithGoogle}>
+            <Button size="lg" type="submit">
+              Make my yearbook
+            </Button>
+          </form>
+          <a
+            href="#how-it-works"
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
+          >
             How it works
-          </Button>
+          </a>
         </div>
         <p className="mt-8 font-sans text-sm text-muted-ink">
           Unlocks June 10, 2026 &middot; 8:00 AM PHT
